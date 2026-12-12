@@ -1,11 +1,11 @@
 name: "TestFlight ✈️"
 
-# Runs entirely on the self-hosted runner on Sam's Mac (labels: self-hosted, macOS, swiftfin-mac):
+# Runs entirely on the self-hosted runner on Sam's Mac (labels: self-hosted, macOS, ios-pipeline):
 # no GitHub-hosted macOS minutes are used.
 #
-# Signing and upload go through the Apple account signed in to Xcode on that Mac (Xcode ▸ Settings ▸
-# Accounts) with automatic signing (-allowProvisioningUpdates), so no secrets are needed (same as
-# slide-station). If the optional APP_STORE_* secrets exist, the App Store Connect API key is used instead.
+# Signing and upload use the App Store Connect API key configured on that Mac (apostel-sam/ios-pipeline,
+# scripts/setup-signing.sh), so no signing secrets are needed. The optional APP_STORE_* secrets win over it;
+# without either, the Apple account signed in to Xcode signs.
 #
 # Triggers (same cadence as Reizo):
 #   - every day at 17:43 UTC, but only when the app changed since the last TestFlight build
@@ -64,7 +64,7 @@ jobs:
   # One version, build number and set of release notes for every platform in this run.
   prepare:
     name: "Release notes 📝"
-    runs-on: [ self-hosted, macOS, swiftfin-mac ]
+    runs-on: [ self-hosted, macOS, ios-pipeline ]
     outputs:
       ship: ${{ steps.changes.outputs.ship }}
       version: ${{ steps.meta.outputs.version }}
@@ -138,7 +138,7 @@ jobs:
     name: "TestFlight ✈️ (${{ matrix.scheme }})"
     needs: prepare
     if: ${{ needs.prepare.outputs.ship == 'true' }}
-    runs-on: [ self-hosted, macOS, swiftfin-mac ]
+    runs-on: [ self-hosted, macOS, ios-pipeline ]
     timeout-minutes: 90
     strategy:
       fail-fast: false
@@ -211,6 +211,16 @@ jobs:
               -authenticationKeyPath "$key_path"
               -authenticationKeyID "$(printf '%s' "$KEY_ID" | tr -d '[:space:]')"
               -authenticationKeyIssuerID "$(printf '%s' "$ISSUER_ID" | tr -d '[:space:]')"
+            )
+          elif [ -f "$HOME/.config/ios-pipeline/asc.env" ]; then
+            # The organisation's key on this Mac (apostel-sam/ios-pipeline, scripts/setup-signing.sh).
+            # shellcheck disable=SC1091
+            . "$HOME/.config/ios-pipeline/asc.env"
+            echo "Signing with the App Store Connect API key on this Mac"
+            auth+=(
+              -authenticationKeyPath "${ASC_KEY_PATH:-$HOME/.appstoreconnect/private_keys/AuthKey_$ASC_KEY_ID.p8}"
+              -authenticationKeyID "$ASC_KEY_ID"
+              -authenticationKeyIssuerID "$ASC_ISSUER_ID"
             )
           else
             echo "Signing with the Apple account signed in to Xcode on this Mac"
@@ -322,7 +332,7 @@ jobs:
     name: "Release notes ✅"
     needs: [ prepare, testflight ]
     if: ${{ needs.testflight.result == 'success' }}
-    runs-on: [ self-hosted, macOS, swiftfin-mac ]
+    runs-on: [ self-hosted, macOS, ios-pipeline ]
     timeout-minutes: 45
     env:
       VERSION: ${{ needs.prepare.outputs.version }}

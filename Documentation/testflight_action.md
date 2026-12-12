@@ -1,8 +1,8 @@
 # TestFlight Action
 
-`.github/workflows/testflight.yml` archives the `Swiftfin` and `Swiftfin tvOS` schemes on the self-hosted Mac runner (`swiftfin-mac`) and uploads them to TestFlight with `xcodebuild`.
+`.github/workflows/testflight.yml` archives the `Swiftfin` and `Swiftfin tvOS` schemes on the self-hosted Mac runner (`ios-pipeline`) and uploads them to TestFlight with `xcodebuild`.
 
-Signing and upload go through the Apple account signed in to Xcode on the runner's Mac (Xcode ▸ Settings ▸ Accounts) with automatic signing (`-allowProvisioningUpdates`), so **no secrets are needed**. The tvOS archive is built unsigned and signed for the App Store during export, so no registered Apple TV is required.
+Signing and upload use the App Store Connect API key configured on the runner's Mac (`scripts/setup-signing.sh` in `apostel-sam/ios-pipeline`), or else the Apple account signed in to Xcode there, so **no secrets are needed**. The tvOS archive is built unsigned and signed for the App Store during export, so no registered Apple TV is required.
 
 ## Optional: App Store Connect API key
 

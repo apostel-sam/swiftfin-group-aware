@@ -1,6 +1,6 @@
 name: "Build 🔨"
 
-# Runs on a self-hosted runner on Sam's Mac (labels: self-hosted, macOS, swiftfin-mac)
+# Runs on a self-hosted runner on Sam's Mac (labels: self-hosted, macOS, ios-pipeline)
 # so no GitHub-hosted macOS minutes are used. Jobs simply queue while the Mac is offline.
 # Setup: see the "[Mac] Set up the self-hosted GitHub Actions runner" issue.
 
@@ -30,7 +30,7 @@ jobs:
           - scheme: "Swiftfin tvOS"
             destination: "generic/platform=tvOS"
 
-    runs-on: [ self-hosted, macOS, swiftfin-mac ]
+    runs-on: [ self-hosted, macOS, ios-pipeline ]
     timeout-minutes: 60
 
     steps:
